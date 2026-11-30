@@ -3,6 +3,7 @@
 import { ContentLink } from "@/app/components/ContentLink";
 import { ListSearchParms } from "@/backend/content/listHelper";
 import { review_status_type } from "@/shared/enums";
+import { TranscriptMatch } from "@/shared/transcript";
 import { GridColDef, GridRenderCellParams } from "@mui/x-data-grid";
 import BaseDataGrid from "../BaseDataGrid";
 import { Button } from "@mui/material";
@@ -17,6 +18,7 @@ interface SketchDataGridProps {
     url_slug: string;
     site_rating: number | null;
     review_status: string;
+    transcript_match?: TranscriptMatch | null;
   }[];
   searchParams: ListSearchParms;
   totalRowCount: number;
@@ -31,6 +33,8 @@ export default function SketchDataGrid({
   // Constants
   type SketchRow = (typeof rows)[number];
 
+  const hasTranscriptMatches = rows.some((row) => row.transcript_match);
+
   const columns: GridColDef[] = [
     { field: "id", headerName: "ID", type: "number", width: 80 },
     {
@@ -44,6 +48,45 @@ export default function SketchDataGrid({
         return <ContentLink mui entry={sketch} table="sketch" />;
       },
     },
+    ...(hasTranscriptMatches
+      ? [
+          {
+            field: "transcript_match",
+            flex: 2,
+            minWidth: 240,
+            headerName: "Transcript",
+            sortable: false,
+            filterable: false,
+            renderCell: (
+              params: GridRenderCellParams<
+                SketchRow,
+                SketchRow["transcript_match"]
+              >,
+            ) => {
+              const match = params.value;
+              if (!match) return null;
+              return (
+                <span
+                  title={match.before + match.match + match.after}
+                  style={{ fontStyle: "italic" }}
+                >
+                  {match.before}
+                  <mark
+                    style={{
+                      background: "transparent",
+                      color: "inherit",
+                      fontWeight: 700,
+                    }}
+                  >
+                    {match.match}
+                  </mark>
+                  {match.after}
+                </span>
+              );
+            },
+          } satisfies GridColDef,
+        ]
+      : []),
     { field: "site_rating", headerName: "Rating", type: "number" },
     { field: "show__title", headerName: "Show", type: "string" },
     {

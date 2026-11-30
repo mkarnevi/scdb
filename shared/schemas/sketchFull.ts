@@ -125,6 +125,10 @@ const SketchFullInputBase = z.object({
     .describe(
       "Public editorial notes about the sketch; never internal workflow/audit notes",
     ),
+  transcript: z
+    .string()
+    .nullish()
+    .describe("Transcript of the segment. Line breaks are kept as entered."),
   link_urls: z.array(z.string()).optional().describe("Related external links"),
   image_id: positiveId
     .optional()

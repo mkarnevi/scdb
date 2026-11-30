@@ -6,15 +6,19 @@ import {
   AccordionSummary,
   Typography,
 } from "@mui/material";
-import { useId } from "react";
+import { ReactNode, useId } from "react";
 import AccordionHeader from "./AccordionHeader";
 
 export default function DescriptionPanel({
   description,
   title,
+  icon,
+  defaultExpanded = true,
 }: {
   description?: Nullable<string>;
   title?: string;
+  icon?: ReactNode;
+  defaultExpanded?: boolean;
 }) {
   // Hooks
   const id = useId();
@@ -23,13 +27,13 @@ export default function DescriptionPanel({
   return (
     <>
       {!!description && (
-        <Accordion defaultExpanded>
+        <Accordion defaultExpanded={defaultExpanded}>
           <AccordionSummary
             expandIcon={<ExpandMoreIcon />}
             aria-controls={`description-content-${id}`}
             id={`description-header-${id}`}
           >
-            <AccordionHeader icon={<NotesIcon />}>
+            <AccordionHeader icon={icon ?? <NotesIcon />}>
               {title || "Description"}
             </AccordionHeader>
           </AccordionSummary>

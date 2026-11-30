@@ -32,6 +32,7 @@ export default async function SketchesPage(props: ListPageProps) {
     site_rating: sketch.site_rating,
     posted_on_socials: sketch.posted_on_socials,
     review_status: sketch.review_status,
+    transcript_match: sketch.transcript_match,
   }));
 
   // Rendering
