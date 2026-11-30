@@ -113,6 +113,15 @@ const sketchCms: TableCms = {
       optional: true,
     },
     {
+      label: "Transcript",
+      column: "transcript",
+      type: "string",
+      multiline: true,
+      optional: true,
+      helperText:
+        "Optional. Line breaks are kept; search ignores them, so a quote split across lines still matches",
+    },
+    {
       label: "Cast",
       type: "mapping",
       mappingTable: {

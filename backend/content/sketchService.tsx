@@ -6,6 +6,11 @@ import {
   SketchGridData,
   selectSketch,
 } from "@/shared/sketchGridBase";
+import {
+  collapseWhitespace,
+  likeContainsPattern,
+  transcriptSnippet,
+} from "@/shared/transcript";
 import { ListSearchParms, getBaseFindParams } from "./listHelper";
 
 export async function getDistinctYears() {
@@ -158,8 +163,38 @@ export async function getYearSketchGrid(
   };
 }
 
+/** IDs of segments whose transcript contains `search`, ignoring line breaks
+ * and repeated spaces on both sides */
+async function findTranscriptMatches(search: string): Promise<number[]> {
+  const rows = await prisma.$queryRaw<{ id: number }[]>`
+    SELECT id FROM sketch
+    WHERE transcript IS NOT NULL
+      AND regexp_replace(transcript, '[[:space:]]+', ' ', 'g') ILIKE ${likeContainsPattern(search)}`;
+  return rows.map((r) => r.id);
+}
+
 export async function getSketchList(searchParams: ListSearchParms) {
-  const baseFindParams = getBaseFindParams(searchParams, ["title"]);
+  const search = collapseWhitespace(searchParams.search ?? "");
+
+  // Search is handled here rather than in getBaseFindParams so it can also
+  // match transcripts
+  const baseFindParams = getBaseFindParams({
+    ...searchParams,
+    search: undefined,
+  });
+
+  if (search) {
+    const transcriptIds = await findTranscriptMatches(search);
+    const searchWhere = {
+      OR: [
+        { title: { contains: search, mode: "insensitive" } },
+        { id: { in: transcriptIds } },
+      ],
+    };
+    baseFindParams.where = baseFindParams.where
+      ? { AND: [baseFindParams.where, searchWhere] }
+      : searchWhere;
+  }
 
   const list = await prisma.sketch.findMany({
     ...baseFindParams,
@@ -190,7 +225,31 @@ export async function getSketchList(searchParams: ListSearchParms) {
     where: baseFindParams.where,
   });
 
-  return { list, count, dateGenerated: new Date() };
+  // Show where the search matched, for rows found by their transcript
+  const transcripts = search
+    ? await prisma.sketch.findMany({
+        where: {
+          id: { in: list.map((s) => s.id) },
+          transcript: { not: null },
+        },
+        select: { id: true, transcript: true },
+      })
+    : [];
+  const snippets = new Map(
+    transcripts.map((t) => [
+      t.id,
+      transcriptSnippet(t.transcript ?? "", search),
+    ]),
+  );
+
+  return {
+    list: list.map((s) => ({
+      ...s,
+      transcript_match: snippets.get(s.id) ?? null,
+    })),
+    count,
+    dateGenerated: new Date(),
+  };
 }
 
 export async function getSketch(id: number) {
@@ -205,6 +264,7 @@ export async function getSketch(id: number) {
       teaser: true,
       synopsis: true,
       notes: true,
+      transcript: true,
       link_urls: true,
       site_rating: true,
       review_status: true,

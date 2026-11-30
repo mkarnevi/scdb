@@ -415,6 +415,7 @@ model sketch {
   teaser                       String?
   start_seconds                Int?
   end_seconds                  Int?
+  transcript                   String?
   created_by                   User               @relation("SketchesCreated", fields: [created_by_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
   episode                      episode?           @relation(fields: [episode_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
   image                        image?             @relation(fields: [image_id], references: [id], onDelete: NoAction, onUpdate: NoAction)

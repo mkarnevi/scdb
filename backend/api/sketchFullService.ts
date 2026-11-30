@@ -299,6 +299,8 @@ export async function resolveFullInput(
   if (input.synopsis !== undefined)
     sketchInput.synopsis = input.synopsis ?? null;
   if (input.notes !== undefined) sketchInput.notes = input.notes ?? null;
+  if (input.transcript !== undefined)
+    sketchInput.transcript = input.transcript ?? null;
   if (input.link_urls !== undefined)
     sketchInput.link_urls = input.link_urls ?? [];
   if (thumbnailImageId) sketchInput.image_id = thumbnailImageId;

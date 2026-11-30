@@ -9,6 +9,7 @@ import { enumNameToDisplayName, toNiceDate } from "@/shared/utilities";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import FormatQuoteIcon from "@mui/icons-material/FormatQuote";
 import GroupsIcon from "@mui/icons-material/Groups";
+import RecordVoiceOverIcon from "@mui/icons-material/RecordVoiceOver";
 import {
   Accordion,
   AccordionDetails,
@@ -297,6 +298,12 @@ export default function SketchPageBody({
         )}
         <DescriptionPanel description={sketch.synopsis} title="Synopsis" />
         <DescriptionPanel description={sketch.notes} title="Notes" />
+        <DescriptionPanel
+          description={sketch.transcript}
+          title="Transcript"
+          icon={<RecordVoiceOverIcon />}
+          defaultExpanded={false}
+        />
         {Boolean(sketch.sketch_credits.length) && (
           <Accordion defaultExpanded>
             <AccordionSummary
