@@ -1,14 +1,21 @@
 import { useForceUpdate } from "@/app/hooks/useForceUpdate";
 import { FieldCms, ImageFieldCms } from "@/backend/cms/cmsTypes";
 import staticUrl from "@/shared/cdnHost";
+import { frameSourceUrl } from "@/shared/localVideo";
 import { getImageDimensions } from "@/shared/imgSizing";
 import { fileToShortHash, showAndLogError } from "@/shared/utilities";
 import { Button, Stack, Typography } from "@mui/material";
 import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { getPresignedUploadUrl } from "../../actions/uploadAction";
+import VideoFrameDialog from "./VideoFrameDialog";
+
+function noSubscribe() {
+  return () => {};
+}
 
 interface ImageFieldProps {
+  allFields?: FieldCms[];
   field: ImageFieldCms;
   index: number;
   inTable: boolean;
@@ -22,6 +29,7 @@ interface ImageFieldProps {
 }
 
 export default function ImageField({
+  allFields,
   field,
   index,
   loading,
@@ -32,6 +40,14 @@ export default function ImageField({
   const forceUpdate = useForceUpdate();
   const [uploading, setUploading] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
+  const [frameDialogOpen, setFrameDialogOpen] = useState(false);
+  // The site's origin, read only in the browser so server and client
+  // render the same thing during hydration
+  const siteOrigin = useSyncExternalStore(
+    noSubscribe,
+    () => window.location.origin,
+    () => null,
+  );
 
   // Event Handlers
   function handleChange_field(value: Nullable<string>) {
@@ -132,6 +148,21 @@ export default function ImageField({
   const imgUrl = `${staticUrl}/${cdnKey}`;
   const showRequiredHighlight = !field.optional && !cdnKey;
 
+  // Grabbing a frame needs a local video on this site in the same row
+  const frameFrom = field.frameFrom;
+  const videoField = frameFrom
+    ? allFields?.find((f) => f.column == frameFrom.videoColumn)
+    : undefined;
+  const timeField = frameFrom?.timeColumn
+    ? allFields?.find((f) => f.column == frameFrom.timeColumn)
+    : undefined;
+  const frameSrc =
+    videoField?.type == "list" && siteOrigin
+      ? frameSourceUrl(videoField.values?.[index], siteOrigin)
+      : null;
+  const frameStart =
+    timeField?.type == "number" ? (timeField.values?.[index] ?? 0) : 0;
+
   return (
     <Stack
       ref={containerRef}
@@ -218,6 +249,20 @@ export default function ImageField({
             type="file"
           />
         </Button>
+        {frameFrom && (
+          <Button
+            onClick={() => setFrameDialogOpen(true)}
+            disabled={loading || uploading || !frameSrc}
+            title={
+              frameSrc
+                ? undefined
+                : "Add a local video URL (e.g. /media/...) to grab a frame"
+            }
+            variant="outlined"
+          >
+            Grab from video
+          </Button>
+        )}
         {cdnKey && (
           <Button
             onClick={() => handleChange_field(null)}
@@ -228,6 +273,15 @@ export default function ImageField({
           </Button>
         )}
       </Stack>
+      {frameDialogOpen && frameSrc && (
+        <VideoFrameDialog
+          open
+          src={frameSrc}
+          startSeconds={frameStart}
+          onClose={() => setFrameDialogOpen(false)}
+          onCapture={uploadFile}
+        />
+      )}
     </Stack>
   );
 }

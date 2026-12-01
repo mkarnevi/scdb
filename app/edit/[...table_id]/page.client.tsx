@@ -372,6 +372,7 @@ export default function EditClientPage({ table, id }: EditClientPageProps) {
             loading={loading}
             setFieldValue={setFieldValue}
             setDirty={setDirty}
+            allFields={table.fields}
           />
         </Box>
       ))}

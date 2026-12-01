@@ -23,6 +23,8 @@ interface EditableFieldProps {
     value: FieldCmsValueType,
   ) => void;
   setDirty: () => void;
+  /** The row's other fields, for fields that read their siblings */
+  allFields?: FieldCms[];
 }
 
 export default function EditableField({
@@ -34,6 +36,7 @@ export default function EditableField({
   loading,
   setFieldValue,
   setDirty,
+  allFields,
 }: EditableFieldProps) {
   // Rendering
   return (
@@ -62,6 +65,7 @@ export default function EditableField({
       )}
       {field.type == "image" && (
         <ImageField
+          allFields={allFields}
           field={field}
           index={index}
           inTable={inTable}
