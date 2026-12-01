@@ -1,4 +1,5 @@
 import { DateFieldCms, FieldCms } from "@/backend/cms/cmsTypes";
+import { toUtcDay } from "@/shared/dateService";
 import { DateField, LocalizationProvider } from "@mui/x-date-pickers";
 import { AdapterLuxon } from "@mui/x-date-pickers/AdapterLuxon";
 import { DateTime } from "luxon";
@@ -30,7 +31,8 @@ export default function DateField2({
     setLocalValue(newValue);
 
     if (newValue?.isValid) {
-      setFieldValue(field, index, newValue.toJSDate());
+      // Save the day as typed, whatever the browser's timezone
+      setFieldValue(field, index, toUtcDay(newValue));
     } else if (newValue === null) {
       setFieldValue(field, index, null);
     } else {
@@ -53,8 +55,11 @@ export default function DateField2({
 
   // Rendering
   return (
-    <LocalizationProvider dateAdapter={AdapterLuxon}>
+    // en-GB for day/month/year order
+    <LocalizationProvider dateAdapter={AdapterLuxon} adapterLocale="en-GB">
       <DateField
+        // Stored dates are UTC midnight, so show and edit them in UTC too
+        timezone="UTC"
         disabled={loading}
         label={inTable ? "" : field.label}
         onChange={handleChange}

@@ -119,9 +119,11 @@ export function buildPageTitle(subtitle?: string) {
 export function toNiceDate(value: Date | string) {
   const dateValue = typeof value === "string" ? new Date(value) : value;
 
+  // Dates are stored as UTC midnight; show that day in every timezone
   return dateValue.toLocaleDateString(undefined, {
     year: "numeric",
     month: "long",
     day: "numeric",
+    timeZone: "UTC",
   });
 }

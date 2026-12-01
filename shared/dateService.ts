@@ -32,3 +32,16 @@ export function shiftDayToSundayBefore(date: Date, numDays: number) {
 
   return toLocalDay(shiftedDate);
 }
+
+/**
+ * The calendar day the user picked, as UTC midnight. Date-only columns
+ * (air dates, birth dates) keep just the UTC date, so local midnight in a
+ * timezone ahead of UTC would otherwise be saved as the day before.
+ */
+export function toUtcDay(picked: {
+  year: number;
+  month: number;
+  day: number;
+}): Date {
+  return new Date(Date.UTC(picked.year, picked.month - 1, picked.day));
+}
