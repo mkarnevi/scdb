@@ -47,6 +47,9 @@ export type ImageFieldCms = BaseFieldCms & {
   navProp: string;
   /** The aspect ratio of the preview image, so it can match how it will later be displayed */
   preview: AspectRatio[];
+  /** Offer to grab the image from a frame of this row's local video file,
+   * starting at the time in `timeColumn` (whole seconds) */
+  frameFrom?: { videoColumn: string; timeColumn?: string };
   values?: Nullable<string>[];
 };
 

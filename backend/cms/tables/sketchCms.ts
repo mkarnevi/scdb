@@ -65,6 +65,7 @@ const sketchCms: TableCms = {
       type: "image",
       preview: ["wide"],
       navProp: "image",
+      frameFrom: { videoColumn: "video_urls", timeColumn: "start_seconds" },
       // Optional so local setups without S3 can still add segments;
       // pages fall back to a placeholder image
       optional: true,

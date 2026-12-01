@@ -68,3 +68,24 @@ export function segmentsInVideo(
     )
     .sort((a, b) => a.start_seconds - b.start_seconds);
 }
+
+/**
+ * The first of `urls` the browser can copy frames from: a local video file on
+ * the same origin as the site. Frames from other origins can't be read back
+ * from a canvas, so those are skipped.
+ */
+export function frameSourceUrl(
+  urls: Nullable<string>[] | null | undefined,
+  siteOrigin: string,
+): string | null {
+  for (const raw of urls ?? []) {
+    const url = raw?.trim();
+    if (!url || !isLocalVideoUrl(url)) continue;
+    try {
+      if (new URL(url, siteOrigin).origin === siteOrigin) return url;
+    } catch {
+      // Not a URL; skip it
+    }
+  }
+  return null;
+}
