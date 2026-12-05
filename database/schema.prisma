@@ -73,6 +73,8 @@ model User {
   sketches_modified           sketch[]           @relation("SketchesModified")
   sketch_cast_created         sketch_cast[]      @relation("SketchCastCreated")
   sketch_cast_modified        sketch_cast[]      @relation("SketchCastModified")
+  recurring_sketch_cast_created  recurring_sketch_cast[] @relation("RecurringSketchCastCreated")
+  recurring_sketch_cast_modified recurring_sketch_cast[] @relation("RecurringSketchCastModified")
   sketch_credits_created      sketch_credit[]    @relation("SketchCreditsCreated")
   sketch_credits_modified     sketch_credit[]    @relation("SketchCreditsModified")
   sketch_quotes_created       sketch_quote[]     @relation("SketchQuotesCreated")
@@ -133,6 +135,7 @@ model character {
   modified_by    User               @relation("CharactersModified", fields: [modified_by_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
   person         person?            @relation(fields: [person_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
   sketch_casts   sketch_cast[]
+  recurring_sketch_casts recurring_sketch_cast[]
 
   @@index([review_status])
 }
@@ -182,6 +185,7 @@ model person {
   modified_by    User               @relation("PeopleModified", fields: [modified_by_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
   person_images  person_image[]
   sketch_casts   sketch_cast[]
+  recurring_sketch_casts recurring_sketch_cast[]
   sketch_credits sketch_credit[]
 
   @@index([review_status])
@@ -238,9 +242,36 @@ model recurring_sketch {
   modified_by    User               @relation("RecurringSketchesModified", fields: [modified_by_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
   show           show               @relation(fields: [show_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
   sketches       sketch[]
+  recurring_sketch_casts recurring_sketch_cast[]
 
   @@unique([show_id, title])
   @@index([review_status])
+}
+
+/// Default cast of a recurring series, copied into a segment's cast when the
+/// series is picked in the editor
+model recurring_sketch_cast {
+  id                  Int              @id @default(autoincrement())
+  recurring_sketch_id Int
+  character_name      String?
+  character_id        Int?
+  person_id           Int?
+  sequence            Int
+  role                cast_role_type
+  minor_role          Boolean          @default(false)
+  created_by_id       String
+  created_at          DateTime         @default(now())
+  modified_by_id      String
+  modified_at         DateTime         @default(now())
+  character           character?       @relation(fields: [character_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  created_by          User             @relation("RecurringSketchCastCreated", fields: [created_by_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  modified_by         User             @relation("RecurringSketchCastModified", fields: [modified_by_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  person              person?          @relation(fields: [person_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  recurring_sketch    recurring_sketch @relation(fields: [recurring_sketch_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([recurring_sketch_id])
+  @@index([person_id])
+  @@index([character_id])
 }
 
 model season {

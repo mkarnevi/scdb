@@ -34,9 +34,11 @@ import {
 import { PromiseReturnType } from "@prisma/client/extension";
 import { useEffect, useMemo, useState } from "react";
 import { useBeforeUnload, useEffectOnce } from "react-use";
+import castPrefillAction from "./actions/castPrefillAction";
 import deleteAction from "./actions/deleteAction";
 import { updateReviewStatus } from "./actions/reviewAction";
 import saveAction from "./actions/saveAction";
+import { appendCastRows } from "./castPrefill";
 import EditableField from "./components/EditableField";
 
 interface EditClientPageProps {
@@ -70,6 +72,7 @@ export default function EditClientPage({ table, id }: EditClientPageProps) {
   const [createdRowId, setCreatedRowId] = useState<number | null>(null);
 
   const [openWarningSnackbar, setOpenWarningSnackbar] = useState(false);
+  const [prefillMessage, setPrefillMessage] = useState<string | null>(null);
   const [snackbarWarnings, _setSnackbarWarnings] = useState<string[]>([]);
 
   useBeforeUnload(
@@ -141,6 +144,28 @@ export default function EditClientPage({ table, id }: EditClientPageProps) {
 
     // Will trigger a useEffect refresh
     // Can't just refresh here because useBeforeUnload() hook needs the new state
+  }
+
+  async function prefillCast(mappingTableName: string, recurringId: number) {
+    const mappingField = table.fields.find(
+      (f) => f.type == "mapping" && f.mappingTable.name == mappingTableName,
+    );
+    if (mappingField?.type != "mapping") return;
+
+    const response = await castPrefillAction(recurringId);
+    if (response.error || !response.content) {
+      showAndLogError(response.error || "Couldn't load the series' cast");
+      return;
+    }
+    if (!response.content.length) return;
+
+    const added = appendCastRows(mappingField.mappingTable, response.content);
+    setPrefillMessage(
+      added
+        ? `Added ${added} cast ${added == 1 ? "member" : "members"} from the series`
+        : "The series' default cast is already in the cast",
+    );
+    setDirty();
   }
 
   async function handleClick_delete() {
@@ -222,6 +247,16 @@ export default function EditClientPage({ table, id }: EditClientPageProps) {
     fillHolesWithNullInPlace(field.modified);
 
     setDirty();
+
+    // Picking a recurring series copies its default cast into this row's cast
+    if (
+      field.type == "lookup" &&
+      field.prefillCast &&
+      typeof value == "number" &&
+      table.fields.includes(field)
+    ) {
+      void prefillCast(field.prefillCast.mappingTable, value);
+    }
 
     // If this isn't a template field itself
     // Update template fields that may reference this value
@@ -457,6 +492,15 @@ export default function EditClientPage({ table, id }: EditClientPageProps) {
           </Tooltip>
         )}
       </Box>
+      <Snackbar
+        open={prefillMessage != null}
+        autoHideDuration={6000}
+        onClose={() => setPrefillMessage(null)}
+      >
+        <Alert onClose={() => setPrefillMessage(null)} severity="info">
+          {prefillMessage}
+        </Alert>
+      </Snackbar>
       <Snackbar
         open={openWarningSnackbar}
         autoHideDuration={15000}

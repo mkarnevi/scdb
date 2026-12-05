@@ -39,6 +39,9 @@ export type LookupFieldCms = BaseFieldCms & {
     prefixTemplate?: string[];
     prefixValue?: string;
   };
+  /** When a value is picked, copy the picked recurring series' default cast
+   * into this mapping table (e.g. "sketch_cast"), skipping people already in it */
+  prefillCast?: { mappingTable: string };
 };
 
 /** The column should be set to the id of the image field */

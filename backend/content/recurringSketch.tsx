@@ -52,6 +52,18 @@ export async function getRecurringSketch(id: number) {
           format: true,
         },
       },
+      // Fork: the series' default cast
+      recurring_sketch_casts: {
+        select: {
+          id: true,
+          character_name: true,
+          role: true,
+          minor_role: true,
+          character: { select: { id: true, url_slug: true, name: true } },
+          person: { select: { id: true, url_slug: true, name: true } },
+        },
+        orderBy: { sequence: "asc" },
+      },
     },
   });
 }
