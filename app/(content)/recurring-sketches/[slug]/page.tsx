@@ -15,8 +15,17 @@ import {
   getMetaImagesForSketchGrid,
 } from "@/shared/metaBuilder";
 import { getContentPath } from "@/shared/tableNames";
-import { buildPageTitle } from "@/shared/utilities";
-import { Box, Typography } from "@mui/material";
+import { buildPageTitle, enumNameToDisplayName } from "@/shared/utilities";
+import AccordionHeader from "@/app/components/AccordionHeader";
+import GroupsIcon from "@mui/icons-material/Groups";
+import {
+  Accordion,
+  AccordionDetails,
+  AccordionSummary,
+  Box,
+  Stack,
+  Typography,
+} from "@mui/material";
 import { Metadata } from "next";
 import { cache, Suspense } from "react";
 import SketchGrid from "@/app/components/SketchGrid";
@@ -100,6 +109,47 @@ export default async function RecurringSketchPage({ params }: SlugPageProps) {
         </Typography>
       </Box>
       <DescriptionPanel description={recurringSketch.description} />
+      {recurringSketch.recurring_sketch_casts.length > 0 && (
+        <Box sx={{ mb: 4 }}>
+          <Accordion defaultExpanded>
+            <AccordionSummary aria-controls="series-cast-content">
+              <AccordionHeader icon={<GroupsIcon />}>Cast</AccordionHeader>
+            </AccordionSummary>
+            <AccordionDetails id="series-cast-content">
+              <Stack spacing={0.75}>
+                {recurringSketch.recurring_sketch_casts.map((cast) => (
+                  <Typography key={cast.id} variant="body1">
+                    <ContentLink mui table="person" entry={cast.person}>
+                      {cast.person?.name ?? "Unknown"}
+                    </ContentLink>
+                    {(cast.character || cast.character_name) && (
+                      <>
+                        {" as "}
+                        <ContentLink
+                          mui
+                          table="character"
+                          entry={cast.character}
+                        >
+                          {cast.character?.name ?? cast.character_name}
+                        </ContentLink>
+                      </>
+                    )}
+                    <Typography
+                      component="span"
+                      variant="body2"
+                      color="text.secondary"
+                    >
+                      {" · "}
+                      {enumNameToDisplayName(cast.role)}
+                      {cast.minor_role ? ", minor role" : ""}
+                    </Typography>
+                  </Typography>
+                ))}
+              </Stack>
+            </AccordionDetails>
+          </Accordion>
+        </Box>
+      )}
       <Suspense fallback={<div>Loading {segmentsLabel.toLowerCase()}...</div>}>
         <SketchGrid
           initialData={sketchData}

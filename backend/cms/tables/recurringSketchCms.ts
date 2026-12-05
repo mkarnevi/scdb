@@ -32,6 +32,55 @@ const recurringSketch: TableCms = {
       optional: true,
     },
     {
+      label: "Default Cast",
+      type: "mapping",
+      mappingTable: {
+        name: "recurring_sketch_cast",
+        navProp: "recurring_sketch_casts",
+        label: "Default Cast",
+        fields: [
+          {
+            label: "Character Name",
+            column: "character_name",
+            type: "string",
+            optional: true,
+          },
+          {
+            label: "Character Page",
+            column: "character_id",
+            type: "lookup",
+            lookup: {
+              table: "character",
+              labelColumn: "name",
+            },
+            optional: true,
+            helperText: "(Optional: If character has their own page)",
+          },
+          {
+            label: "Minor Role (No Lines)",
+            column: "minor_role",
+            type: "bool",
+          },
+          {
+            label: "Actor",
+            column: "person_id",
+            type: "lookup",
+            optional: true,
+            lookup: {
+              table: "person",
+              labelColumn: "name",
+            },
+          },
+          {
+            label: "Cast Role",
+            column: "role",
+            type: "enum",
+            enum: "cast_role_type",
+          },
+        ],
+      },
+    },
+    {
       label: "Lookup Slug",
       column: "lookup_slug",
       type: "string",

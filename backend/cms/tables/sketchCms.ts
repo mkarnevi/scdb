@@ -58,6 +58,9 @@ const sketchCms: TableCms = {
         table: "recurring_sketch",
         labelColumn: "lookup_slug",
       },
+      prefillCast: { mappingTable: "sketch_cast" },
+      helperText:
+        "Picking a series adds its default cast below; change it as needed",
     },
     {
       label: "Preview Image",
